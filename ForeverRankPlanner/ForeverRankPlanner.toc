@@ -1,0 +1,32 @@
+## Interface: 16001
+## Title: Forever Rank Planner
+## Notes-deDE: Plane und verfolge deine PvP-Saison in WoW: Forever: Rangpunkte, wöchentliche Rangobergrenze, Ehre-Obergrenze, Abzeichen, Ausrüstungsziele und der Weg zu Rang 14.
+## Notes-frFR: Planifiez et suivez votre saison JcJ de WoW: Forever : points de rang, plafond de rang hebdomadaire, plafond d'honneur, marques, objectifs d'équipement et le chemin vers le rang 14.
+## Notes-esES: Planifica y sigue tu temporada JcJ de WoW: Forever: puntos de rango, límite semanal de rango, límite de honor, marcas, objetivos de equipo y el camino al rango 14.
+## Notes-esMX: Planifica y sigue tu temporada JcJ de WoW: Forever: puntos de rango, límite semanal de rango, límite de honor, marcas, objetivos de equipo y el camino al rango 14.
+## Notes-ptBR: Planeje e acompanhe sua temporada JxJ no WoW: Forever: pontos de patente, limite semanal de patente, limite de Honra, Marcas, metas de equipamento e o caminho até a Patente 14.
+## Notes-ruRU: Планируйте и отслеживайте PvP-сезон в WoW: Forever: очки звания, недельный предел званий, предел чести, знаки, цели по снаряжению и путь к 14-му званию.
+## Notes: Plan and track your WoW: Forever PvP season: Rank Points, weekly rank caps, Honor cap, Marks, gear goals and the path to Rank 14.
+## Author: AddonsByFranny
+## Version: 1.1.0
+## IconTexture: Interface\AddOns\ForeverRankPlanner\Media\Icon
+## SavedVariables: ForeverRankPlannerDB
+## SavedVariablesPerCharacter: ForeverRankPlannerCharDB
+## AddonCompartmentFunc: ForeverRankPlanner_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: ForeverRankPlanner_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: ForeverRankPlanner_OnAddonCompartmentLeave
+## X-License: GPLv3
+## Category: PvP
+## X-Category: PvP
+
+Data.lua
+Locales.lua
+Locales_deDE.lua
+Locales_frFR.lua
+Locales_esES.lua
+Locales_ptBR.lua
+Locales_ruRU.lua
+Planner.lua
+Core.lua
+UI.lua
+Demo.lua

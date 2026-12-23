@@ -13,6 +13,7 @@ New
 - The planner window is 30 pixels wider to fit the eighth tab; tab labels are clipped instead of overflowing
 
 Fixes
+- A win at the 30-Mark limit logged 0 Marks, because the Marks went to the mailbox instead of the bags. A match now logs the Marks it earned, 3 for a win and 1 for a loss, wherever they went
 - A match could log the wrong number of Marks, for example +2 for a loss. The starting count was read during the loading screen, when your bags can read empty, so the whole Mark count was logged as the gain. The starting count now also uses your Marks from before you zoned in and is corrected during the first minute, a match only ever logs 0, 1 or 3 Marks, and wrong counts already in your history are fixed at login
 - Marks you spent could keep showing at the old count until you logged out, once the addon had learned that Mark's item from your bags (this hit Darkspear Islands Marks). The live count is used now, so the Gear tab and win/loss detection stay right after you buy something
 - Marks of one battleground stop at 30. A win that ended at or near 30 Marks could be logged as a loss or as unknown; the result is now only worked out from Marks when they had room to land. The Gear tab note says you can hold 30 of each

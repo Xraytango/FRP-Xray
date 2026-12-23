@@ -1649,7 +1649,7 @@ function Core:OnEvent(event, ...)
         self.markItemIDs = self.db.markItemIDs -- remembered, so later sessions skip the bag scan
         self.historyVersion = 0
         P.MarkBonusGames(self.char.history) -- bonus games from before 1.1.0 or with no calendar
-        P.FixMarkCounts(self.char.history) -- Mark counts no match pays (a bad count at the loading screen)
+        P.FixMarkCounts(self.char.history) -- Mark counts that miss mailed Marks or were read at the loading screen
         self.match = self.char.activeMatch -- resume a battleground after /reload
         if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
             pcall(C_ChatInfo.RegisterAddonMessagePrefix, COMM_PREFIX)

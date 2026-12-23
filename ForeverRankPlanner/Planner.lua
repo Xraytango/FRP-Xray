@@ -290,18 +290,20 @@ function P.MarkBonusGames(history)
     return changed
 end
 
--- The Marks a match can pay: 0, 1 or 3. Any other measured gain came from a bad count
--- (the bags can read empty during the loading screen into a battleground), so the
--- amount for the result is used instead; nil when the result is unknown too.
+-- The Marks a match earned. A match always pays 3 for a win and 1 for a loss; at the
+-- 30-Mark limit they go to the mailbox, so the bags don't show them. With a known
+-- result, that amount is used. Without one, the measured gain is used when it is a
+-- payable amount (1 or 3); anything else (a bag count read during the loading screen,
+-- or 0 at the limit) is unknown: nil.
 function P.MarksForMatch(gained, result)
-    gained = tonumber(gained)
-    if gained == 0 or gained == D.MARKS_PER_LOSS or gained == D.MARKS_PER_WIN then return gained end
     if result == "win" then return D.MARKS_PER_WIN end
     if result == "loss" then return D.MARKS_PER_LOSS end
+    gained = tonumber(gained)
+    if gained == D.MARKS_PER_LOSS or gained == D.MARKS_PER_WIN then return gained end
     return nil
 end
 
--- Corrects Mark counts in saved history that no match can pay (see P.MarksForMatch).
+-- Corrects Mark counts in saved history to what each match earned (see P.MarksForMatch).
 -- Returns how many entries changed.
 function P.FixMarkCounts(history)
     local changed = 0

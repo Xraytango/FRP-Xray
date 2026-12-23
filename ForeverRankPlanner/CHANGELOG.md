@@ -13,6 +13,9 @@ New
 - The planner window is 30 pixels wider to fit the eighth tab; tab labels are clipped instead of overflowing
 
 Fixes
+- Best time to play: bonus games count again, at what they would pay in a regular week, so weeks spent on the bonus battleground no longer leave the table nearly empty, and a time of day shows a Rank Points rate only once it has 3 or more games
+- Matches left early (no result and no Rank Points) are left out of every Rank Points average
+- Inside a battleground the planner could stop updating and show "no rank data yet": the game hides calendar events from addons there, and reading the bonus week raised an error on every refresh. Hidden calendar and reputation data is now skipped (the bonus week keeps what it showed before you zoned in), and if the bonus week or reputations ever fail to read, the rest of the planner keeps updating
 - A win at the 30-Mark limit logged 0 Marks, because the Marks went to the mailbox instead of the bags. A match now logs the Marks it earned, 3 for a win and 1 for a loss, wherever they went
 - A match could log the wrong number of Marks, for example +2 for a loss. The starting count was read during the loading screen, when your bags can read empty, so the whole Mark count was logged as the gain. The starting count now also uses your Marks from before you zoned in and is corrected during the first minute, a match only ever logs 0, 1 or 3 Marks, and wrong counts already in your history are fixed at login
 - Marks you spent could keep showing at the old count until you logged out, once the addon had learned that Mark's item from your bags (this hit Darkspear Islands Marks). The live count is used now, so the Gear tab and win/loss detection stay right after you buy something

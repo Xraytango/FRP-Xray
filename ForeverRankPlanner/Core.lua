@@ -377,14 +377,15 @@ local function repByID(id)
     if not id then return nil end
     if C_Reputation and C_Reputation.GetFactionDataByID then
         local ok, d = pcall(C_Reputation.GetFactionDataByID, id)
-        if ok and type(d) == "table" and d.name and num(d.reaction) and num(d.currentStanding) then
+        if ok and type(d) == "table" and type(d.name) == "string" and not isSecret(d.name)
+            and num(d.reaction) and num(d.currentStanding) then
             return { id = id, name = d.name, standing = num(d.reaction),
                      value = num(d.currentStanding), next = num(d.nextReactionThreshold) }
         end
     end
     if GetFactionInfoByID then
         local ok, name, _, standing, _, barMax, barValue = pcall(GetFactionInfoByID, id)
-        if ok and name and num(standing) and num(barValue) then
+        if ok and type(name) == "string" and not isSecret(name) and num(standing) and num(barValue) then
             return { id = id, name = name, standing = num(standing), value = num(barValue), next = num(barMax) }
         end
     end
@@ -407,7 +408,8 @@ local function findFactionID(info)
         for i = 1, count do
             local d = safe(C_Reputation.GetFactionDataByIndex, i)
             local id = type(d) == "table" and num(d.factionID)
-            if id and not d.isHeader and not (info.skip and info.skip[id]) and nameMatches(d.name, info) then
+            if id and not isSecret(d.isHeader) and not d.isHeader and not (info.skip and info.skip[id])
+                and nameMatches(d.name, info) then
                 return id
             end
         end
@@ -416,7 +418,7 @@ local function findFactionID(info)
         for i = 1, count do
             local ok, name, _, _, _, _, _, _, _, isHeader, _, _, _, _, id = pcall(GetFactionInfo, i)
             id = ok and num(id)
-            if id and not isHeader and not (info.skip and info.skip[id]) and nameMatches(name, info) then
+            if id and not isSecret(isHeader) and not isHeader and not (info.skip and info.skip[id]) and nameMatches(name, info) then
                 return id
             end
         end
@@ -452,8 +454,10 @@ end
 ---------------------------------------------------------------------------
 
 local function calendarTime(t)
-    if type(t) ~= "table" or not t.year then return nil end
-    return time({ year = t.year, month = t.month, day = t.monthDay, hour = t.hour or 0, min = t.minute or 0, sec = 0 })
+    if type(t) ~= "table" then return nil end
+    local year, month, day = num(t.year), num(t.month), num(t.monthDay)
+    if not (year and month and day) then return nil end
+    return time({ year = year, month = month, day = day, hour = num(t.hour) or 0, min = num(t.minute) or 0, sec = 0 })
 end
 
 local function bgKeyFromText(title)
@@ -466,6 +470,8 @@ local function bgKeyFromText(title)
 end
 
 -- This week's Call to Arms from today's calendar holidays: { key, title, endsAt } or nil.
+-- Inside a battleground the game hides calendar events from addons (secret values,
+-- which can't even be compared); then the second value is true and nothing is read.
 local function ctaFromCalendar()
     if not (C_Calendar and C_Calendar.GetNumDayEvents and C_Calendar.GetDayEvent and C_DateAndTime
             and C_DateAndTime.GetCurrentCalendarTime) then return nil end
@@ -479,6 +485,9 @@ local function ctaFromCalendar()
     local count = num(safe(C_Calendar.GetNumDayEvents, offset, today.monthDay)) or 0
     for i = 1, count do
         local e = safe(C_Calendar.GetDayEvent, offset, today.monthDay, i)
+        if type(e) == "table" and (isSecret(e.title) or isSecret(e.calendarType)) then
+            return nil, true
+        end
         if type(e) == "table" and (e.calendarType == nil or e.calendarType == "HOLIDAY") then
             local key = bgKeyFromText(e.title)
             if key and key ~= "AV" then
@@ -494,7 +503,12 @@ end
 function Core:ReadCallToArms(seasonWeek, nextReset)
     local now = time()
     if self.ctaCache and self.ctaCache.expires > now then return self.ctaCache.value end
-    local cta = ctaFromCalendar()
+    local cta, hidden = ctaFromCalendar()
+    if hidden and self.ctaCache then
+        -- In a battleground: keep what the calendar showed before, and look again in a minute.
+        self.ctaCache.expires = now + 60
+        return self.ctaCache.value
+    end
     if cta then
         cta.source = "calendar"
         if (seasonWeek or 0) > 0 then self.db.cta = { key = cta.key, week = seasonWeek } end
@@ -601,8 +615,12 @@ function Core:ReadState()
     s.marks = self:ScanMarks()
     local _, instanceType = IsInInstance()
     s.inBattleground = instanceType == "pvp"
-    s.reps = self:ReadBGReps(s.faction)
-    s.cta = self:ReadCallToArms(s.seasonWeek, untilReset and (s.now + untilReset))
+    -- Extras: if one ever fails, keep its last value so the rank data still updates.
+    local last = self.state or {}
+    local ok, reps = pcall(self.ReadBGReps, self, s.faction)
+    s.reps = ok and reps or last.reps or {}
+    local okCta, cta = pcall(self.ReadCallToArms, self, s.seasonWeek, untilReset and (s.now + untilReset))
+    if okCta then s.cta = cta else s.cta = last.cta end
     return s
 end
 

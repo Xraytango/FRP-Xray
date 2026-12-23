@@ -15,9 +15,12 @@ ns.Planner = P
 local floor, ceil, max, min = math.floor, math.ceil, math.max, math.min
 
 -- True when a match can measure Rank Points: rank data was loaded, the player was
--- below the weekly cap, and the battleground pays Rank Points at all.
+-- below the weekly cap, the battleground pays Rank Points at all, and the match was
+-- played out (no result and no Rank Points means it was left early).
 local function countsForRP(m)
-    return not m.noRP and not m.atCap and not (D.NO_RANK_POINTS and D.NO_RANK_POINTS[m.map])
+    if m.noRP or m.atCap or (D.NO_RANK_POINTS and D.NO_RANK_POINTS[m.map]) then return false end
+    if m.result ~= "win" and m.result ~= "loss" and (m.rp or 0) == 0 then return false end
+    return true
 end
 
 local function clampRank(rank)
@@ -520,9 +523,15 @@ function P.ByTimeOfDay(history, hourOf, limit, minMatches)
             b.matches = b.matches + 1
             b.queue = b.queue + (m.queue or 0)
             if m.result == "win" then b.wins = b.wins + 1 elseif m.result == "loss" then b.losses = b.losses + 1 end
-            if countsForRP(m) and not m.cta then -- regular weeks only
+            -- Bonus games count at what they would pay in a regular week (150 -> 100,
+            -- 35 -> 25): the bonus says nothing about the time of day.
+            local rp = m.rp
+            if m.cta then
+                rp = (m.result == "win" and D.RP_PER_WIN) or (m.result == "loss" and D.RP_PER_LOSS) or nil
+            end
+            if countsForRP(m) and rp then
                 b.rpMatches = b.rpMatches + 1
-                b.rp = b.rp + (m.rp or 0)
+                b.rp = b.rp + rp
                 b.seconds = b.seconds + (m.seconds or 0) + (m.queue or 0)
             end
         end
@@ -533,7 +542,8 @@ function P.ByTimeOfDay(history, hourOf, limit, minMatches)
         if b.matches > 0 then
             if b.wins + b.losses > 0 then b.winRate = b.wins / (b.wins + b.losses) end
             b.avgQueue = b.queue / b.matches
-            if b.seconds > 0 then b.rpPerHour = b.rp / b.seconds * 3600 end
+            -- A rate from one or two games says little: shown from minMatches games up.
+            if b.seconds > 0 and b.rpMatches >= minMatches then b.rpPerHour = b.rp / b.seconds * 3600 end
             if b.rpMatches >= minMatches and b.rpPerHour and b.rp > 0
                 and (not best or b.rpPerHour > best.rpPerHour) then
                 best = b

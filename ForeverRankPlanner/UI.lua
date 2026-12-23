@@ -753,8 +753,10 @@ function UI:UpdateHistory()
         h.maps:SetText("")
     else
         local text = format(L["Last %d matches: %d%% won  ·  %s RP and %s Honor per match  ·  %s RP/hr  ·  %s per match with queue"],
-            rates.matches, floor((rates.winRate or 0) * 100), ns.Fmt(rates.rpPerMatch or 0), ns.Fmt(rates.honorPerMatch or 0),
-            ns.Fmt(rates.rpPerHour or 0), ns.Duration((rates.minutesPerMatch or 0) * 60))
+            -- "-" when no regular-week game can be averaged (all bonus, capped or Alterac Valley)
+            rates.matches, floor((rates.winRate or 0) * 100), rates.rpPerMatch and ns.Fmt(rates.rpPerMatch) or "-",
+            ns.Fmt(rates.honorPerMatch or 0), rates.rpPerHour and ns.Fmt(rates.rpPerHour) or "-",
+            ns.Duration((rates.minutesPerMatch or 0) * 60))
         if rates.rpPerWin and rates.rpPerLoss then
             text = text .. format(L["  ·  a win is worth %s RP, a loss %s RP"], ns.Fmt(rates.rpPerWin), ns.Fmt(rates.rpPerLoss))
         end
@@ -766,7 +768,8 @@ function UI:UpdateHistory()
         local lines = {}
         for key, b in pairs(rates.byMap) do
             local line = format(L["%s: %d games, %d%% won, %s RP/match, %s RP/hr"], key, b.matches,
-                floor((b.winRate or 0) * 100), ns.Fmt(b.rpPerMatch or 0), ns.Fmt(b.rpPerHour or 0))
+                floor((b.winRate or 0) * 100), b.rpPerMatch and ns.Fmt(b.rpPerMatch) or "-",
+                b.rpPerHour and ns.Fmt(b.rpPerHour) or "-")
             if b.bonusRpPerHour then
                 line = line .. format(L["; bonus weeks %s RP/hr"], ns.Fmt(b.bonusRpPerHour))
             end

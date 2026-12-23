@@ -698,8 +698,12 @@ function Core:StartMatch()
             if lower:find(entry.keyword, 1, true) then key = entry.key break end
         end
     end
+    -- Starting Marks: the higher of a fresh scan and the counts from before zoning in,
+    -- because the bags can read empty during the loading screen. Refresh keeps raising
+    -- them for the first minute (Marks can't change mid-match until it ends).
     local marks0 = {}
-    for k, v in pairs(self:ScanMarks()) do marks0[k] = v end
+    local before = self.state and self.state.marks or {}
+    for k, v in pairs(self:ScanMarks()) do marks0[k] = max(v, before[k] or 0) end
     -- Gains are measured from these starting values, and the match is kept in the
     -- saved variables, so a /reload inside a battleground does not split it in two.
     self.match = {
@@ -772,7 +776,7 @@ function Core:FinishMatch()
         result = match.result or "unknown",
         rp = rp,
         honor = honor,
-        marks = marksGained,
+        marks = P.MarksForMatch(marksGained, match.result),
         seconds = seconds,
         queue = match.queue or 0,
         ended = match.leftAt or time(),
@@ -893,7 +897,14 @@ function Core:Refresh()
         self.char.weekly.startTotal = state.total
         self.char.weekly.startRank = state.rank
     end
-    if self.match and state.inBattleground then self.match.lastSeen = state.now end
+    if self.match and state.inBattleground then
+        self.match.lastSeen = state.now
+        if self.match.marks0 and state.now - (self.match.start or state.now) < 60 then
+            for k, v in pairs(state.marks or {}) do
+                self.match.marks0[k] = max(self.match.marks0[k] or 0, v)
+            end
+        end
+    end
     if not state.noData then self.char.weekly.lastTotal = state.total end
 
     -- Honor is read separately from the rank track, so it is tracked even before the season opens.
@@ -1638,6 +1649,7 @@ function Core:OnEvent(event, ...)
         self.markItemIDs = self.db.markItemIDs -- remembered, so later sessions skip the bag scan
         self.historyVersion = 0
         P.MarkBonusGames(self.char.history) -- bonus games from before 1.1.0 or with no calendar
+        P.FixMarkCounts(self.char.history) -- Mark counts no match pays (a bad count at the loading screen)
         self.match = self.char.activeMatch -- resume a battleground after /reload
         if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
             pcall(C_ChatInfo.RegisterAddonMessagePrefix, COMM_PREFIX)

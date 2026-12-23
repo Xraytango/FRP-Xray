@@ -290,6 +290,30 @@ function P.MarkBonusGames(history)
     return changed
 end
 
+-- The Marks a match can pay: 0, 1 or 3. Any other measured gain came from a bad count
+-- (the bags can read empty during the loading screen into a battleground), so the
+-- amount for the result is used instead; nil when the result is unknown too.
+function P.MarksForMatch(gained, result)
+    gained = tonumber(gained)
+    if gained == 0 or gained == D.MARKS_PER_LOSS or gained == D.MARKS_PER_WIN then return gained end
+    if result == "win" then return D.MARKS_PER_WIN end
+    if result == "loss" then return D.MARKS_PER_LOSS end
+    return nil
+end
+
+-- Corrects Mark counts in saved history that no match can pay (see P.MarksForMatch).
+-- Returns how many entries changed.
+function P.FixMarkCounts(history)
+    local changed = 0
+    for _, m in ipairs(type(history) == "table" and history or {}) do
+        if m.marks ~= nil then
+            local fixed = P.MarksForMatch(m.marks, m.result)
+            if fixed ~= m.marks then m.marks, changed = fixed, changed + 1 end
+        end
+    end
+    return changed
+end
+
 -- Best battleground for Rank Points per hour (needs at least minMatches games there).
 function P.BestMap(rates, minMatches)
     minMatches = minMatches or 3

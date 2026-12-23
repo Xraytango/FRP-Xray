@@ -102,6 +102,7 @@ D.MARKS = {
 D.MARK_ITEMS = { WSG = 20558, AB = 20559, AV = 20560 }
 D.MARKS_PER_WIN = 3
 D.MARKS_PER_LOSS = 1
+-- A match pays 3 Marks for a win and 1 for a loss, nothing else (0 when already at the limit).
 D.MARK_STACK = 30 -- most Marks of one battleground a character can hold (since Oct 16)
 
 -- Battlegrounds that currently pay no Rank Points. Matches there are left out of

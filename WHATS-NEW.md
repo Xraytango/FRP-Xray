@@ -55,6 +55,7 @@ Why: this is the most common "my Rank Points stopped" question, and the game giv
 
 | Area | Problem | Fix |
 | --- | --- | --- |
+| Marks per match (`Core:StartMatch`, `Core:FinishMatch`) | The starting Mark count was read during the loading screen, when the bags can read empty, so the whole Mark count was logged as the gain (for example +2 for a loss that paid 1). That could also turn a loss into a "win" when the result was worked out from Marks. | The starting count also uses the counts from before zoning in and is corrected during the first minute; a match only ever logs 0, 1 or 3 Marks, and wrong counts in saved history are fixed at login. |
 | Marks count (`Core:ScanMarks`) | Once a Mark's item ID was learned from the bags, bag scans stopped, but the old bag count was still merged with `max()`. Spent Marks kept showing at the old count until logout. | The bag count is ignored for any Mark with a known item ID; the live item count (bags and bank) is used. |
 | Win/loss from Marks (`Core:FinishMatch`) | Near the 30-Mark limit a win adds fewer than 3 Marks, so wins were logged as losses or "?". | No result is inferred from Marks when the starting count was within 3 of the limit. |
 | Plan estimates (`Planner.lua`) | Alterac Valley matches counted as 0 Rank Points. | Battlegrounds in `D.NO_RANK_POINTS`, level-capped matches and bonus games are left out of regular Rank Point averages. |

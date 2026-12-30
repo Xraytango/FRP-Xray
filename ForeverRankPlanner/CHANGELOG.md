@@ -13,6 +13,7 @@ New
 - The planner window is 30 pixels wider to fit the eighth tab; tab labels are clipped instead of overflowing
 
 Fixes
+- The Plan tab's games-to-go estimate uses every recent game that could earn Rank Points, with bonus games at their regular-week value, and looks further back when there are fewer than 5. Before, a run of bonus or capped games could leave it averaging a single game
 - Games played at the weekly cap or level limit no longer pull down the Overview's "this session" Rank Points per hour (the other averages already left them out), and the History tab shows them as "capped" instead of +0
 - Best time to play: bonus games count again, at what they would pay in a regular week, so weeks spent on the bonus battleground no longer leave the table nearly empty, and a time of day shows a Rank Points rate only once it has 3 or more games
 - Matches left early (no result and no Rank Points) are left out of every Rank Points average

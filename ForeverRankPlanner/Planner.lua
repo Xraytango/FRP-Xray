@@ -23,6 +23,8 @@ local function countsForRP(m)
     return true
 end
 
+P.CountsForRP = countsForRP
+
 local function clampRank(rank)
     rank = floor(tonumber(rank) or 0)
     if rank < 0 then return 0 end

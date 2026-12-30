@@ -818,8 +818,12 @@ function Core:FinishMatch()
     self.historyVersion = (self.historyVersion or 0) + 1
     while #self.char.history > HISTORY_LIMIT do table.remove(self.char.history) end
     self.session.matches = self.session.matches + 1
-    self.session.matchSeconds = self.session.matchSeconds + seconds + (match.queue or 0)
-    self.session.matchRP = (self.session.matchRP or 0) + rp
+    -- The session's Rank Points per hour counts only matches that could earn them:
+    -- not ones played at the weekly cap or level limit, in Alterac Valley, or left early.
+    if P.CountsForRP(entry) then
+        self.session.matchSeconds = self.session.matchSeconds + seconds + (match.queue or 0)
+        self.session.matchRP = (self.session.matchRP or 0) + rp
+    end
     self.char.weekly.matches = (self.char.weekly.matches or 0) + 1
     if honorLost then
         self.session.honorLost = (self.session.honorLost or 0) + honorLost

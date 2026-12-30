@@ -335,3 +335,4 @@ L["; bonus weeks %s RP/hr"] = "; бонусные недели %s ОЗ/ч"
 -- 1.1.0: reputation in History, Rep/hr on the BGs tab
 L["Rep"] = "Реп."
 L["Rep/hr"] = "Реп./ч"
+L["capped"] = "лимит"

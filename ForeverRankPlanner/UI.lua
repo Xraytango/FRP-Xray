@@ -785,7 +785,9 @@ function UI:UpdateHistory()
             h.rows[i]:Set(date(L["%b %d %H:%M"], m.ended or 0), shorten(m.map, 6), result,
                 ns.Duration(m.seconds),
                 -- bonus-week games show their Rank Points in green
-                (m.cta and GREEN_HEX or "") .. "+" .. ns.Fmt(m.rp) .. (m.cta and "|r" or ""), "+" .. ns.Fmt(m.honor),
+                -- capped games say so (they're left out of every Rank Points average)
+                m.atCap and (GREY_HEX .. L["capped"] .. "|r")
+                    or ((m.cta and GREEN_HEX or "") .. "+" .. ns.Fmt(m.rp) .. (m.cta and "|r" or "")), "+" .. ns.Fmt(m.honor),
                 (m.marks and m.marks > 0) and ("+" .. m.marks) or "-",
                 -- reputation with that battleground's faction gained in the game (recorded since 1.1.0)
                 m.rep and ("+" .. ns.Fmt(m.rep)) or "-")

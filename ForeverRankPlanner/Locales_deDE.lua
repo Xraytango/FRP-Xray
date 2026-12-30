@@ -335,3 +335,4 @@ L["; bonus weeks %s RP/hr"] = "; Bonuswochen %s RP/Std."
 -- 1.1.0: reputation in History, Rep/hr on the BGs tab
 L["Rep"] = "Ruf"
 L["Rep/hr"] = "Ruf/Std."
+L["capped"] = "Limit"

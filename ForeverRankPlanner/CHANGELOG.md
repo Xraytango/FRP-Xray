@@ -13,6 +13,7 @@ New
 - The planner window is 30 pixels wider to fit the eighth tab; tab labels are clipped instead of overflowing
 
 Fixes
+- Games played at the weekly cap or level limit no longer pull down the Overview's "this session" Rank Points per hour (the other averages already left them out), and the History tab shows them as "capped" instead of +0
 - Best time to play: bonus games count again, at what they would pay in a regular week, so weeks spent on the bonus battleground no longer leave the table nearly empty, and a time of day shows a Rank Points rate only once it has 3 or more games
 - Matches left early (no result and no Rank Points) are left out of every Rank Points average
 - Inside a battleground the planner could stop updating and show "no rank data yet": the game hides calendar events from addons there, and reading the bonus week raised an error on every refresh. Hidden calendar and reputation data is now skipped (the bonus week keeps what it showed before you zoned in), and if the bonus week or reputations ever fail to read, the rest of the planner keeps updating

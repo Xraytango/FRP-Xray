@@ -335,3 +335,4 @@ L["; bonus weeks %s RP/hr"] = "; semanas de bonificación %s PR/h"
 -- 1.1.0: reputation in History, Rep/hr on the BGs tab
 L["Rep"] = "Rep."
 L["Rep/hr"] = "Rep./h"
+L["capped"] = "tope"

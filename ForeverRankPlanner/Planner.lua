@@ -204,7 +204,7 @@ end
 local function newBucket()
     return { matches = 0, wins = 0, losses = 0, seconds = 0,
              rpMatches = 0, rp = 0, rpSeconds = 0, rpWin = 0, rpWins = 0, rpLoss = 0, rpLosses = 0,
-             bonusRpMatches = 0, bonusRp = 0, bonusRpSeconds = 0, normalRpMatches = 0, normalRp = 0,
+             bonusRpMatches = 0, bonusRp = 0, bonusRpSeconds = 0, planRpMatches = 0, planRp = 0,
              honorMatches = 0, honor = 0, honorSeconds = 0, repMatches = 0, rep = 0, repSeconds = 0 }
 end
 
@@ -213,18 +213,11 @@ local function addMatch(b, m)
     b.matches = b.matches + 1
     b.seconds = b.seconds + spent
     if m.result == "win" then b.wins = b.wins + 1 elseif m.result == "loss" then b.losses = b.losses + 1 end
-    -- Regular-week value of every match that could earn Rank Points: a bonus game counts
-    -- at what it would pay in a normal week (150 -> 100, 35 -> 25). Plans use this, so
-    -- weeks spent on the bonus battleground still tell how a normal week goes.
+    -- Every match that could earn Rank Points, at what it actually paid, bonus games
+    -- included: the plan assumes you keep playing the way you do, bonus battleground and all.
     if countsForRP(m) then
-        local normal = m.rp or 0
-        if m.cta then
-            normal = (m.result == "win" and D.RP_PER_WIN) or (m.result == "loss" and D.RP_PER_LOSS) or nil
-        end
-        if normal then
-            b.normalRpMatches = b.normalRpMatches + 1
-            b.normalRp = b.normalRp + normal
-        end
+        b.planRpMatches = b.planRpMatches + 1
+        b.planRp = b.planRp + (m.rp or 0)
     end
     if countsForRP(m) and m.cta then
         b.bonusRpMatches = b.bonusRpMatches + 1
@@ -258,7 +251,7 @@ local function finishBucket(t)
     if t.rpWins > 0 then t.rpPerWin = t.rpWin / t.rpWins end
     if t.rpLosses > 0 then t.rpPerLoss = t.rpLoss / t.rpLosses end
     if t.bonusRpMatches > 0 then t.bonusRpPerMatch = t.bonusRp / t.bonusRpMatches end
-    if t.normalRpMatches > 0 then t.normalRpPerMatch = t.normalRp / t.normalRpMatches end
+    if t.planRpMatches > 0 then t.planRpPerMatch = t.planRp / t.planRpMatches end
     if t.bonusRpSeconds > 0 then t.bonusRpPerHour = t.bonusRp / t.bonusRpSeconds * 3600 end
     if t.honorMatches > 0 then t.honorPerMatch = t.honor / t.honorMatches end
     if t.honorSeconds > 0 then t.honorPerHour = t.honor / t.honorSeconds * 3600 end

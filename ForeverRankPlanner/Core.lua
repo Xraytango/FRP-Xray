@@ -1162,14 +1162,14 @@ function Core:Path(target)
     local state = self.state
     if not state then return nil end
     local rates = self:Rates()
-    -- Rank Points per match in a normal week, from every recent match that could earn
-    -- them (bonus games at their regular value). Fewer than 5 such matches in the recent
-    -- window: look further back through the saved history.
-    local rpPerMatch, sample = rates.normalRpPerMatch, rates.normalRpMatches
+    -- Rank Points per match from every recent match that could earn them, at what each
+    -- paid, bonus games included. Fewer than 5 such matches in the recent window: look
+    -- further back through the saved history.
+    local rpPerMatch, sample = rates.planRpPerMatch, rates.planRpMatches
     if (sample or 0) < 5 then
         local all = self:BGRates()
-        if (all.normalRpMatches or 0) > (sample or 0) then
-            rpPerMatch, sample = all.normalRpPerMatch, all.normalRpMatches
+        if (all.planRpMatches or 0) > (sample or 0) then
+            rpPerMatch, sample = all.planRpPerMatch, all.planRpMatches
         end
     end
     local path = P.BuildPath({
